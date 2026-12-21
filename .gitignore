@@ -2,5 +2,10 @@
 .DS_Store
 Thumbs.db
 
+# Local builds and test runs
+*.zip
+*.zip.sha256
+.vv-*/
+
 .env
 .env.*
