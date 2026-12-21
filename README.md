@@ -1,12 +1,12 @@
-# Vibrant Visuals Shader
+# DigitalDan's Vibrant Visuals Shader
 
 An unofficial shader pack for Minecraft Java Edition, inspired by the atmosphere and lighting of Bedrock Edition. It adds reflective water, pixel-aligned shadows, layered clouds, and biome-specific fog while keeping Minecraft's blocky look.
 
 [Download v2.0.0 for Minecraft 26.4.1](https://github.com/DigitalDan68/vibrant-visuals-shader/releases/tag/v2.0.0) · [Report an issue](https://github.com/DigitalDan68/vibrant-visuals-shader/issues)
 
-![In-game view of a waterfall and forest reflected in the water](README_IMG.png)
+![Mountain cliffs and layered clouds reflected in a turquoise lake](docs/screenshots/mountain-lake.png)
 
-*In-game screenshot from the 1.x release series.*
+Captured in Minecraft Java 26.4.1. [See the screenshot gallery](docs/screenshots.md)
 
 ## Features
 
@@ -20,7 +20,7 @@ An unofficial shader pack for Minecraft Java Edition, inspired by the atmosphere
 
 1. Set up Minecraft Java **26.4.1** with **Fabric**, **Iris**, and **Sodium**. The v2.0.0 test setup used **Vulkan**, **Iris 1.12.5**, and **Sodium 0.9.4**.
 2. Download `Vibrant-Visuals-Shader-2.0.0.zip` and put the ZIP in your instance's `shaderpacks` folder. [v2.0.0 downloads](https://github.com/DigitalDan68/vibrant-visuals-shader/releases/tag/v2.0.0)
-3. Open **Options → Video Settings → Shader Packs** and select Vibrant Visuals Shader. Open **Shader Pack Settings** to adjust clouds, shadows, and the other effects.
+3. Open **Options → Video Settings → Shader Packs** and select the ZIP. Open **Shader Pack Settings** to adjust clouds, shadows, and the other effects.
 
 For Minecraft **26.3** on **OpenGL 4.3**, use the earlier shader release. [v1.1.4](https://github.com/DigitalDan68/vibrant-visuals-shader/releases/tag/v1.1.4)
 
@@ -34,4 +34,4 @@ DigitalDan68 maintains this fork of **Miniature shader** by **ukrech (Mateus A. 
 
 Minecraft texture credits are separate from the shader code license. [Water and caustics](shaders/textures/WATER_ASSET_SOURCE.md) · [Particle Rain reference](shaders/textures/PARTICLE_RAIN_SOURCE.md) · [Animated emission reference](shaders/textures/ANIMATED_EMISSION_SOURCE.md) · [Publishing notes](docs/publishing.md)
 
-Vibrant Visuals Shader is an independent project unaffiliated with Mojang or Microsoft.
+DigitalDan's Vibrant Visuals Shader is an independent project unaffiliated with Mojang or Microsoft.

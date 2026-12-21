@@ -1,4 +1,4 @@
-# Testing Vibrant Visuals Shader
+# Testing DigitalDan's Vibrant Visuals Shader
 
 Use Minecraft Java 26.4.1 with Vulkan, Iris 1.12.5, and Sodium 0.9.4 to reproduce the v2.0.0 test setup. Start with the default shader settings, then change one setting at a time. Record the GPU, graphics backend, mod and resource-pack versions, coordinates, and time of day.
 

@@ -1,6 +1,6 @@
 # Publishing on Modrinth
 
-Use the **Shader** project type. The tested v2.0.0 setup is Minecraft Java **26.4.1**, **Iris 1.12.5**, and **Sodium 0.9.4** on Vulkan. Use `2.0.0` as the version number and identify Iris as the shader loader. Link this repository as the source and issue tracker. [GitHub release and checksum](https://github.com/DigitalDan68/vibrant-visuals-shader/releases/tag/v2.0.0)
+Use **DigitalDan's Vibrant Visuals Shader** as the project name and **Shader** as the project type. The tested v2.0.0 setup is Minecraft Java **26.4.1**, **Iris 1.12.5**, and **Sodium 0.9.4** on Vulkan. Use `2.0.0` as the version number and identify Iris as the shader loader. Link this repository as the source and issue tracker. [GitHub release and checksum](https://github.com/DigitalDan68/vibrant-visuals-shader/releases/tag/v2.0.0) · [Screenshot gallery](screenshots.md)
 
 ## Credits and disclosures
 
