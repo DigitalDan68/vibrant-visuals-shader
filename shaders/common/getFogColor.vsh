@@ -4,6 +4,7 @@ uniform vec3 fogColor;
 uniform vec3 skyColor;
 
 #include "/common/dry_biome_fog.glsl"
+#include "/common/nether_fog.glsl"
 vec3 getFogColor(float fogMix, vec3 feetPos) {
    #ifdef OVERWORLD
       vec3 atmosphere = fogColor;
@@ -17,6 +18,8 @@ vec3 getFogColor(float fogMix, vec3 feetPos) {
    #elif defined THE_END
       // The End's near-black vanilla fog cannot express atmospheric depth.
       return mix(fogColor, vec3(0.19, 0.13, 0.28), 0.7);
+   #elif defined THE_NETHER
+      return isEyeInWater == 0 ? netherBiomeFogColor(fogColor) : fogColor;
    #else
       return fogColor;
    #endif

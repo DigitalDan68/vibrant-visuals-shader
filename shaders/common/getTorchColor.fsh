@@ -2,10 +2,10 @@ vec3 getTorchColor(float torchLight, vec3 ambient, vec3 feetPos, vec3 surfaceNor
    // Use native block-light intensity, including LambDynamicLights updates.
    float strength = rescale(torchLight, TORCH_UV_SCALE.x, TORCH_UV_SCALE.y);
 
-   #if HAND_DYNAMIC_LIGHTING >= 0 && !defined LAMB_DYNAMIC_LIGHTS
-
+   #ifndef LAMB_DYNAMIC_LIGHTS
+   #if HAND_DYNAMIC_LIGHTING >= 0
       strength = max(strength, rescale(float(heldBlockLightValue) - SQRT_2 * length(feetPos), 0.0, 15.0));
-
+   #endif
    #endif
 
    strength = mix(strength*strength, smoothe(strength), screenBrightness);

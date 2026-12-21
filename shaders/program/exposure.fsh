@@ -1,5 +1,6 @@
 #include "/shader.h"
 uniform sampler2D colortex0;
+uniform sampler2D colortex12;
 uniform sampler2D colortex3;
 uniform sampler2D depthtex0;
 uniform float frameTime;
@@ -14,7 +15,7 @@ void main() {
       for (int y = 0; y < 9; y++) for (int x = 0; x < 16; x++) {
          vec2 uv = (vec2(float(x), float(y)) + 0.5) / vec2(16.0, 9.0);
          float depth = texture2D(depthtex0, uv).x;
-         if (depth < 0.56) continue; // Exclude the held-item depth range.
+         if (texture2D(colortex12, uv).a < -2.5) continue;
          vec3 linearColor = pow(max(texture2D(colortex0, uv).rgb, vec3(0.0)), vec3(2.2));
          float luminance = dot(linearColor, vec3(0.2126, 0.7152, 0.0722));
          vec2 center = uv - 0.5;

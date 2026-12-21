@@ -15,6 +15,10 @@ void main() {
          // Portals bloom independently of their restrained visible surface.
          vec4 material=texture2D(colortex7,clamp(texUV+vec2(x,y)*texel,0.0,1.0));
          if (abs(material.z-0.51)<0.003) weight=max(weight,5.0*material.y);
+         // Leave ordinary highlights and glints on non-armor items at full weight.
+         bool entityMaterial = material.z < 0.01 || abs(material.z - 0.5) < 0.006 || abs(material.z - 0.75) < 0.006;
+         bool reducedBloom = abs(material.a - armorBloomAlpha) < 0.006 || abs(material.a - blazeBloomAlpha) < 0.006;
+         if (entityMaterial && reducedBloom) weight *= material.a * 2.0 - 1.0;
          bloom += sampleColor * weight / 9.0;
       }
       }

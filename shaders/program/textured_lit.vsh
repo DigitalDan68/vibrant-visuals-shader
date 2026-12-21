@@ -75,7 +75,9 @@ varying vec3 gradientFogColor;
    varying vec3 lightColor;
    varying float diffuse;
    varying vec3 shadowReceiverNormal;
+   flat varying vec4 shadowMapping;
 
+   #include "/common/shadow_projection.glsl"
    #include "/common/getDiffuse.vsh"
    #include "/common/getLightColor.vsh"
 #endif
@@ -84,12 +86,16 @@ varying vec3 gradientFogColor;
 #endif
 void main() {
    gl_Position = ftransform();
+   #ifdef ENABLE_SHADOWS
+      shadowMapping = shadowMappingParameters(cameraPosition);
+   #endif
    #if (defined GBUFFERS_TERRAIN || defined GBUFFERS_ENTITIES_OPAQUE || defined GBUFFERS_ENTITIES_TRANSLUCENT || defined GBUFFERS_HAND) && !defined MOD_COLORWHEEL
       #ifdef GBUFFERS_TERRAIN
       float terrainMaterialId=mc_Entity.x;
       integratedId = (blockEntityId == 20007 || blockEntityId == 20008 || (blockEntityId >= 42018 && blockEntityId <= 42022) || (blockEntityId >= 43101 && blockEntityId <= 43113) || (blockEntityId >= 30020 && blockEntityId <= 30022)) ? float(blockEntityId) : terrainMaterialId;
       #else
-      integratedId = currentRenderedItemId > 0 ? float(currentRenderedItemId) : (blockEntityId == 20007 || blockEntityId == 20008 || (blockEntityId >= 42018 && blockEntityId <= 42022) || (blockEntityId >= 43101 && blockEntityId <= 43113) ? float(blockEntityId) : float(entityId));
+      bool itemMaterial = currentRenderedItemId > 0 && currentRenderedItemId != armorItemId;
+      integratedId = itemMaterial ? float(currentRenderedItemId) : (blockEntityId == 20007 || blockEntityId == 20008 || (blockEntityId >= 42018 && blockEntityId <= 42022) || (blockEntityId >= 43101 && blockEntityId <= 43113) ? float(blockEntityId) : float(entityId));
       #endif
       cutCopperSurface = float(integratedId>=43501.0 && integratedId<=43504.0);
       if (cutCopperSurface>0.5)

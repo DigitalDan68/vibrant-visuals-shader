@@ -24,10 +24,11 @@ void main() {
 #elif defined ENCHANTMENT_GLINT_PASS
    // Glint geometry has UVs but no lightmap attributes. Preserve native tint,
    // animation and GlintAlpha; the render type supplies its overlay blending.
-   /* DRAWBUFFERS:0 */
+   /* RENDERTARGETS:0,7 */
    vec4 glint = texture2D(gtexture,texUV)*color;
    if(glint.a<0.001) discard;
    gl_FragData[0]=glint;
+   gl_FragData[1]=vec4(0.0, 0.0, 0.0, legacyGlintAlpha);
 #if HAND_DYNAMIC_LIGHTING >= 0 && !defined LAMB_DYNAMIC_LIGHTS
    // A frame-cleared flag avoids intensity depending on glint pixel count.
    if (renderStage == MC_RENDER_STAGE_HAND_SOLID || renderStage == MC_RENDER_STAGE_HAND_TRANSLUCENT || (renderStage == 0 && gl_FragCoord.z < 0.56))

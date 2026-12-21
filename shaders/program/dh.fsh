@@ -6,7 +6,7 @@ void _cfi_ignoreMarker() {}
 uniform sampler2D lightmap;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex1;
-uniform sampler2D colortex1;
+uniform sampler2D colortex12;
 uniform float viewWidth,viewHeight;
 #ifdef DH_WATER_PASS
    uniform sampler2D dhDepthTex1;
@@ -42,10 +42,7 @@ flat in float dhWater;
 
 #ifdef ENABLE_SHADOWS
    uniform vec3 shadowLightPosition;
-   uniform mat4 shadowModelView;
-   uniform mat4 shadowProjection;
-   uniform sampler2D shadowtex1;
-   #include "/common/getLightStrength.fsh"
+   #include "/common/shadow_lighting.glsl"
    #include "/common/getLightColor.vsh"
 #endif
 
@@ -60,7 +57,7 @@ void main() {
       // DH uses a separate projection/depth buffer. Explicitly protect nearby
       // opaque Minecraft surfaces from distant translucent LOD water.
       vec2 sceneUV = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
-      if (texture2D(colortex1,sceneUV).a < -1.5) discard;
+      if (texture2D(colortex12,sceneUV).a < -1.5) discard;
       float opaqueDepth = min(texture2D(depthtex0,sceneUV).x,texture2D(depthtex1,sceneUV).x);
       // Loaded native geometry owns this pixel, including transparent water.
       // Approximate secondary geometry must not replace its material/tint
@@ -74,13 +71,14 @@ void main() {
       ambient.rgb *= END_AMBIENT + 0.02 * dhNormal;
    #endif
    #ifdef ENABLE_SHADOWS
-      float diffuse = clamp(2.5 * dot(normalize(dhNormal), normalize(view2eye(shadowLightPosition))), -0.3333, 1.0);
+      float diffuse = clamp(2.5 * dot(normalize(dhNormal), shadowWorldLight(shadowMapping, view2eye(shadowLightPosition))), -0.3333, 1.0);
       diffuse *= (isEyeInWater == 0 ? 1.0 : 0.5) * (1.0 - rainStrength)
                * clamp(0.1*abs(sunHeight) - 0.4453, 0.0, 1.0);
-      float strength = max(getLightStrength(diffuse, lightUV.t, feetPos, dhNormal), 0.75 * dhEmission);
+      DirectionalShadow sunlight = directionalShadow(lightUV.t, feetPos, dhNormal, diffuse > 0.0);
+      float strength = max(diffuse * sunlight.visibility, 0.75 * dhEmission);
       ambient.rgb *= mix(SHADOW_COLOR, vec3(1.0), strength);
       ambient.rgb *= 0.75 + max(0.0, LIGHT_BRIGHTNESS - 0.5*pow3(luma(albedo.rgb)))
-                   * strength * getLightColor(sunHeight, lightUV.t);
+                   * strength * getLightColor(sunHeight, lightUV.t) * sunlight.tint;
    #endif
    ambient.rgb += getTorchColor(lightUV.s, ambient.rgb, feetPos, normalize(dhNormal));
    ambient.rgb = mix(ambient.rgb, max(ambient.rgb, vec3(1.0)), dhEmission);

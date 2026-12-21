@@ -26,17 +26,25 @@ float calcFogMix(vec3 feetPos, float fogStartMult, float rangeFar) {
       float altitude = cameraPosition.y + 0.5 * feetPos.y;
       density *= clamp(exp(-(altitude - FOG_HEIGHT) / 48.0), 0.25, 1.5);
    #endif
-   float start = fogStartMult * (far - clamp(0.1 * far, 4.0, 64.0));
-   // Artistic fog uses the normal view distance, independent of Iris's
-   // environmental fog uniforms and DH's much larger visibility range.
-   if (rangeFar > far) {
-      float atmosphere = min(0.97, 1.0 - exp(-0.8 * density * max(0.0, len - start) / max(far, 1.0)));
-      float horizon = rescale(cylinderLen, 0.9 * rangeFar, rangeFar);
-      return max(max(atmosphere, horizon),dustFog);
-   }
-   float distanceFog = rescale(cylinderLen, start, max(start + 1.0, rangeFar));
-   float atmosphere = 1.0 - pow(max(1.0 - distanceFog, 0.0), density);
-   return max(atmosphere,dustFog);
+   #ifdef OVERWORLD
+      // Add a small amount of haze over a longer span, then ease into full
+      // opacity at the render boundary. DH and native terrain use the same
+      // haze scale, so crossing the chunk boundary does not reset the fog.
+      float start = mix(0.20, 0.63, clamp(fogStartMult, 0.0, 1.0)) * far;
+      float travel = max(0.0, cylinderLen - start) / max(far, 1.0);
+      float atmosphere = 1.0 - exp(-density * travel * (0.85 + 1.5 * travel));
+      float finishStart = rangeFar > far ? 0.86 * rangeFar : mix(start, rangeFar, 0.52);
+      float horizon = smoothstep(finishStart, max(finishStart + 1.0, rangeFar), cylinderLen);
+      return max(mix(atmosphere, 1.0, horizon), dustFog);
+   #else
+      float start = fogStartMult * (far - clamp(0.1 * far, 4.0, 64.0));
+      if (rangeFar > far) {
+         float atmosphere = min(0.97, 1.0 - exp(-0.8 * density * max(0.0, len - start) / max(far, 1.0)));
+         return max(atmosphere, rescale(cylinderLen, 0.9 * rangeFar, rangeFar));
+      }
+      float distanceFog = rescale(cylinderLen, start, max(start + 1.0, rangeFar));
+      return 1.0 - pow(max(1.0 - distanceFog, 0.0), density);
+   #endif
 }
 
 float getFogMix(vec3 feetPos) {
@@ -64,7 +72,11 @@ float getFogMix(vec3 feetPos) {
    #endif
    float fogFar = far;
    #ifdef DISTANT_HORIZONS
-      if (fogEnd >= far && isEyeInWater == 0) fogFar = max(far, float(dhRenderDistance));
+      #ifdef OVERWORLD
+         if (isEyeInWater == 0) fogFar = max(far, float(dhRenderDistance));
+      #else
+         if (fogEnd >= far && isEyeInWater == 0) fogFar = max(far, float(dhRenderDistance));
+      #endif
    #endif
    #if defined VOXY && !defined GBUFFERS_SKYBASIC && !defined GBUFFERS_CLOUDS
       float far = 48000.0;
@@ -73,17 +85,18 @@ float getFogMix(vec3 feetPos) {
    #endif
 
    #ifndef ENABLE_FOG
-      if (fogEnd >= far) {
-         return 0.0;
-      }
+      #ifdef OVERWORLD
+         if (isEyeInWater == 0) return 0.0;
+      #endif
+      if (fogEnd >= far) return 0.0;
    #endif
 
    #if MC_VERSION >= 11700
       if (fogEnd < far) {
          // a fog effect (like blindness) is active
-         #if defined THE_NETHER || defined THE_END || defined THE_SIFT
-            // Normal dimension biome fog may also have an end below view distance.
-            // Only bypass artistic controls for a real environmental effect.
+         #if defined OVERWORLD || defined THE_NETHER || defined THE_END || defined THE_SIFT
+            // The normal vanilla view fog can also end before far. Use the
+            // environmental ramp only when the player is inside a medium.
             if (isEyeInWater > 0 || blindness > 0.0 || darknessFactor > 0.0)
                return rescale(length(feetPos), fogStart, max(fogStart + 0.001, fogEnd));
          #else
@@ -96,8 +109,8 @@ float getFogMix(vec3 feetPos) {
       #elif defined GBUFFERS_CLOUDS
          return clamp((length(feetPos) - far) * (near * 0.01), 0.0, 1.0);
       #else
-         #if COLOR_GRADING == 1 && defined DIMENSION_VOLUMETRICS && VOLUMETRIC_SAMPLES > 0
-            #if defined THE_END || defined THE_SIFT
+         #ifdef DIMENSION_VOLUMETRICS
+            #if COLOR_GRADING == 1 && VOLUMETRIC_SAMPLES > 0 && (defined THE_END || defined THE_SIFT)
                // Final ray marching supplies fog once, with scene-depth termination.
                // Environmental fog above still takes precedence.
                if (isEyeInWater == 0 && blindness <= 0.0 && darknessFactor <= 0.0 && DIMENSION_FOG_STRENGTH > 0.0)
@@ -133,12 +146,10 @@ float getFogMix(vec3 feetPos) {
             #endif
          #endif
          #ifdef OVERWORLD
-            float x = worldTime * NORMALIZE_TIME;
-
-            x = clamp(25.0*(x < MIDNIGHT ? SUNSET - x : x - SUNRISE) + 0.3,
-                     OVERWORLD_FOG_MIN,
-                     OVERWORLD_FOG_MAX);
-
+            float time = float(worldTime);
+            float dusk = smoothstep(9800.0, 12000.0, time) * (1.0 - smoothstep(13000.0, 15500.0, time));
+            float dawn = max(smoothstep(21600.0, 23800.0, time), 1.0 - smoothstep(0.0, 2200.0, time));
+            float x = mix(OVERWORLD_FOG_MAX, min(OVERWORLD_FOG_MIN, OVERWORLD_FOG_MAX), max(dawn, dusk));
             x = min(x, 1.0 - rainStrength);
          #else
             float x = 1.0;

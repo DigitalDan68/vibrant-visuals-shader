@@ -1,6 +1,6 @@
 # Vibrant Visuals debug-world checklist
 
-Record Minecraft, Iris, Sodium, DH and LDL versions, GPU, profile, resource packs and shader settings for each test. Take matching screenshots before changing one setting at a time. Label failures with coordinates and steps to reproduce. This is a manual checklist, not a claim of tested compatibility.
+Record Minecraft, Iris, Sodium, DH and LDL versions, GPU, resource packs and shader settings for each test. Take matching screenshots before changing one setting at a time. Label failures with coordinates and steps to reproduce. This is a manual checklist, not a claim of tested compatibility.
 
 ## 1. Redstone signal station
 - Build a repeater feeding exactly 15 dust segments. Label powers 15 through 1; add a disconnected power-0 segment.
@@ -38,9 +38,9 @@ Record Minecraft, Iris, Sodium, DH and LDL versions, GPU, profile, resource pack
 - Check mob shadows on terrain/other mobs and unwanted self-shadow artifacts. With LDL, test species rules in a dark enclosure.
 - Nether: lava, soul fire, portals and fog. End: sky texture repetition, horizon seams and purple flash brightness before/after dragon death; flash should illuminate fog without a sky graphic.
 
-## 7. Distant Horizons and quality matrix
+## 7. Distant Horizons and shadow stability
 - From a marked viewpoint, toggle DH and inspect glass, bars, leaves, water and terrain transition boundaries for outlines, halos and gaps.
-- Compare all five profiles. High should use volumetric resolution 32; Ultra should increase quality rather than enable colored/entity lighting.
+- Freeze the sun and move the camera slowly past a long diagonal shadow. Repeat with the camera fixed and the sun moving. Compare temporal stabilization on and off, and inspect both opaque and stained-glass casters.
 - Record FPS/frame-time after the scene settles at fixed resolution, render distance and camera position; test dense foliage, water/reflections, cave fog and crowded mobs.
 - Repeat core stations on 1.21.1 and 1.21.11 with matching mod builds. Test AMD/Intel hardware when available; record unsupported configurations rather than assuming support.
 

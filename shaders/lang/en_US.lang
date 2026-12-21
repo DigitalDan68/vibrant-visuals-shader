@@ -1,9 +1,5 @@
 #shaders/lang/en_us.lang
 
-profile.LOWEST=Lowest
-profile.LOW=Low
-profile.NORMAL=Normal
-profile.HIGH=High
 
 screen.WATER_SCREEN=Water
 option.WATER_BRIGHTNESS=Water brightness
@@ -46,6 +42,11 @@ screen.SHADOWS_SCREEN=Shadows
 option.SHADOW_BLUENESS=Shadow blueness
 option.shadowDistance=Shadow distance
 option.shadowMapResolution=Shadow resolution
+option.SHADOW_UPDATE_TICKS=Shadow Update Interval
+option.SHADOW_UPDATE_TICKS.comment=Overworld ticks between changes to the sun and moon shadow direction. Moving objects still cast live shadows. Zero updates the direction in real time.
+value.SHADOW_UPDATE_TICKS.0=Real time
+option.UPPER_CLOUD_LAYERS=Upper Cloud Layers
+option.UPPER_CLOUD_LAYERS.comment=Adds offset 3D cloud layers above the normal Overworld cloud height. Each higher layer is bluer. Zero disables the extra layers.
 option.entityShadowDistanceMul=Entity shadow distance Â§e[?]
 option.entityShadowDistanceMul.comment=As a percentage of shadow distance
 option.SHADOW_PIXEL=Shadow pixelization
@@ -228,7 +229,6 @@ option.SUNSET_BLOOM_BOOST.comment=Maximum bloom multiplier near dusk in the Over
 option.GLASS_REFLECTION_STRENGTH=Glass Reflections
 option.GLASS_REFLECTION_STRENGTH.comment=Reflection strength for clear and stained glass blocks/panes. Preserves texture alpha; Fresnel keeps face-on views transparent.
 
-profile.ULTRA=Ultra
 
 option.COLORED_GLASS_SHADOWS=Colored Glass Shadows
 option.WATER_SCENE_REFLECTIONS=Water Scene Reflections
@@ -280,5 +280,5 @@ option.WATER_LIGHT_SHAFTS.comment=Underwater sunlight shafts. Enabled by the Ult
 
 option.STABLE_SHADOW_RANGE=Stable Shadow Detail Range
 option.TEMPORAL_SHADOW_CLAMP=Temporal Shadow Clamp
-option.TEMPORAL_SHADOW_CLAMP.comment=Rejects isolated one-frame shadow reversals, then settles confirmed changes over 0.035 seconds using world-position history. No spatial blur.
+option.TEMPORAL_SHADOW_CLAMP.comment=Stabilizes uncertain shadow edges when Shadow Update Interval is set to Real time. History only applies to the same block texel.
 option.STABLE_SHADOW_RANGE.comment=Maximum range covered by the stable shadow map. Shorter ranges concentrate resolution on nearby detail; longer ranges reduce detail. Shadows fade out near this limit.

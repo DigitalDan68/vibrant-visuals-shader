@@ -2,4 +2,4 @@
 
 #define THE_NETHER
 
-#include "/program/final.fsh"
+#include "/program/resolve.fsh"

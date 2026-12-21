@@ -4,11 +4,11 @@
 #define CAVE_AMBIENT 0.08 //[0.0 0.04 0.06 0.08 0.1 0.15]
 #define WATER_MOON_GLINT 0.15 //[0.0 0.05 0.1 0.15 0.25 0.5]
 #define WATER_TEXTURE_OVERLAY 1.0 //[0.0 0.25 0.5 0.75 1.0]
-//#define COLORED_GLASS_SHADOWS
+#define COLORED_GLASS_SHADOWS
 #define WATER_SCENE_REFLECTIONS
 #define WATER_SUN_GLINT 2.0 //[0.0 0.5 1.0 2.0 3.0 4.0]
 #define GLASS_REFLECTION_STRENGTH 0.35 //[0.0 0.15 0.25 0.35 0.5 0.75]
-#define SUNSET_BLOOM_BOOST 1.75 //[1.0 1.25 1.5 1.75 2.0 2.5 3.0]
+#define SUNSET_BLOOM_BOOST 1.5 //[1.0 1.25 1.5 1.75 2.0 2.5 3.0]
 #define PORTAL_EMISSION 3.0 //[1.0 2.0 3.0 4.0 6.0]
 #define MATERIAL_MODE 0 //[0 1]
 #if MATERIAL_MODE == 1
@@ -33,6 +33,13 @@
 #define EXPOSURE_MAX 2.0 //[1.0 1.5 2.0 3.0 4.0 6.0 8.0]
 #define EXPOSURE_SPEED 1.0 //[0.25 0.5 1.0 1.5 2.0 4.0]
 #define BLOOM_STRENGTH 0.12 //[0.0 0.05 0.1 0.12 0.2 0.3 0.5]
+const int armorItemId = 45001;
+// The separate glint pass multiplies the material alpha. Only armor starts
+// with the value that this blend converts to the armor bloom tag.
+const float legacyGlintAlpha = 0.80;
+const float armorBaseAlpha = 0.875;
+const float armorBloomAlpha = 0.70;
+const float blazeBloomAlpha = 0.75;
 #define SUN_BLOOM_STRENGTH 1.0 //[0.0 0.25 0.5 0.75 1.0 1.5 2.0]
 #define BLOOM_RADIUS 3.0 //[0.5 1.0 1.5 2.0 3.0]
 #define HEIGHT_FOG
@@ -58,11 +65,12 @@
 #define CLOUD_SHADOWS
 #define CLOUD_SHADOW_STRENGTH 0.0 //[0.0 0.15 0.25 0.35 0.5 0.65 0.8]
 #define CLOUD_SHADOW_HEIGHT 192.0 //[128.0 160.0 192.0 224.0 256.0 320.0]
+#define UPPER_CLOUD_LAYERS 2 //[0 1 2 3]
 #define DIMENSION_VOLUMETRICS
 #define DIMENSION_FOG_STRENGTH 1.0 //[0.0 0.25 0.5 0.75 1.0 1.5 2.0]
 #define VOLUMETRIC_SAMPLES 8 //[0 4 8 12 16 32 64 96 128]
 #define WATER_VOLUMETRIC_SAMPLES 64 //[0 4 8 12 16 32 64 96 128]
-//#define WATER_LIGHT_SHAFTS
+#define WATER_LIGHT_SHAFTS
 #define TWILIGHT_RAYS
 #define TWILIGHT_RAY_STRENGTH 1.0 //[0.0 0.25 0.5 0.75 1.0 1.5 2.0]
 #define VOLUMETRIC_STRENGTH 0.18 //[0.0 0.05 0.1 0.18 0.25 0.4]
@@ -81,6 +89,7 @@
 const int RGBA16F = 34842;
 const int colortex0Format = RGBA16F;
 const int colortex4Format = RGBA16F;
+const int colortex8Format = RGBA16F;
 const int RGBA32F = 34836;
 const int colortex3Format = RGBA32F; // Preserve precision for gradual exposure changes.
 const bool colortex3Clear = false;
@@ -116,12 +125,13 @@ const bool colortex4Clear = true;
 
 #define SHADOW_BLUENESS 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5]
 
-const int   shadowMapResolution = 1024;  //[256 512 1024 2048 3072 4096]
-const float shadowDistance      = 384.0; //[8.0 16.0 32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0 768.0 1024.0]
+const int   shadowMapResolution = 2048;  //[256 512 1024 2048 3072 4096]
+#define SHADOW_UPDATE_TICKS 20 //[0 1 2 3 4 5 6 8 10 12 16 20]
+const float shadowDistance      = 192.0; //[8.0 16.0 32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0 768.0 1024.0]
 #define STABLE_SHADOW_RANGE 128.0 //[32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0 768.0]
 #define TEMPORAL_SHADOW_CLAMP
-const int colortex10Format = RGBA32F;
-const int colortex11Format = RGBA32F;
+const int colortex10Format = RGBA16F;
+const int colortex11Format = RGBA16F;
 const bool colortex10Clear = true;
 const vec4 colortex10ClearColor = vec4(0.0,0.0,0.0,0.0);
 const bool colortex11Clear = false;
@@ -129,8 +139,7 @@ const bool colortex11Clear = false;
 const float shadowNearPlane = -2048.0;
 const float shadowFarPlane = 2048.0;
 const float SHADOW_DEPTH_BIAS_SCALE = 256.05 / (shadowFarPlane-shadowNearPlane);
-// Coarse world-grid recentering re-rasterizes the distorted map abruptly.
-// Zero disables Iris' camera snapping; keep this fixed, not a user option.
+// The shader applies texel-sized light-space snapping after Iris' transform.
 const float shadowIntervalSize  = 0.0;
 const float shadowDistanceRenderMul = 1.0;
 const float entityShadowDistanceMul = 1.0; //[0.125 0.2 0.25 0.333 0.5 0.75 1.0]
@@ -230,11 +239,11 @@ const vec4 colortex2ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const bool colortex7Clear = true;
 const vec4 colortex7ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 
-// Signed surface tags protect entities from DH and exclude vegetation from caustics.
-// Every profile reads these tags, so normalized RGBA8 is never suitable.
-const int colortex1Format = RGBA16F;
-const bool colortex1Clear = true;
-const vec4 colortex1ClearColor = vec4(0.0,0.0,0.0,0.0);
+// Signed surface tags protect entities from DH and exclude foliage from caustics.
+// Iris's geometry-stage samplers reserve the first four colortex bindings.
+const int colortex12Format = RGBA16F;
+const bool colortex12Clear = true;
+const vec4 colortex12ClearColor = vec4(0.0,0.0,0.0,0.0);
 
 const int RGBA8 = 32856;
 const int shadowcolor0Format = RGBA8;

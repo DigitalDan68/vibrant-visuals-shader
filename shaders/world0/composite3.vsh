@@ -1,2 +1,2 @@
-#version 330 compatibility
+#version 120
 #include "/program/final.vsh"

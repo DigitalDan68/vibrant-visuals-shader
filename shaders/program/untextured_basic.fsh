@@ -24,7 +24,7 @@ void main() {
    vec3 ambient = getAmbientColor(lightUV.t,sunHeight).rgb;
    ambient += getTorchColor(lightUV.s,ambient,feetPos);
    vec3 lit = mix(color.rgb*ambient,basicFogColor,basicFog);
-   /* DRAWBUFFERS:012567 */
+   /* RENDERTARGETS:0,12,2,5,6,7 */
    gl_FragData[0] = vec4(lit,color.a);
    // Clear background material state and protect this thin native geometry
    // from DH overlays, water reflections, caustics and sky replacement.

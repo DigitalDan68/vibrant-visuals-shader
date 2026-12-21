@@ -18,7 +18,15 @@ flat out float dhWater;
 #include "/common/math.glsl"
 #include "/common/getWaterWave.vsh"
 
+#ifdef ENABLE_SHADOWS
+   flat varying vec4 shadowMapping;
+   #include "/common/shadow_projection.glsl"
+#endif
+
 void main() {
+   #ifdef ENABLE_SHADOWS
+      shadowMapping = shadowMappingParameters(cameraPosition);
+   #endif
    vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
    gl_Position = gl_ProjectionMatrix * viewPos;
    feetPos = view2feet(viewPos.xyz);
